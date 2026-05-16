@@ -1,14 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700;800;900&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  background: #F4F6FB;
+  color: #1A1F36;
+  -webkit-font-smoothing: antialiased;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: #f8fafc;
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #C5CFE8; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #A0AECB; }
+
+@keyframes mfSlideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
+@keyframes mfPageIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes mfPulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+
+.mf-page { animation: mfPageIn 0.38s cubic-bezier(0.22,1,0.36,1) both; }
+.mf-pulse { animation: mfPulse 1.8s ease-in-out infinite; }

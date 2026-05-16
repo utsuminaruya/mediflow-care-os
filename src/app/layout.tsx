@@ -8,20 +8,16 @@ export const metadata: Metadata = {
   description: "外国人介護人材支援システム",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ja">
       <body>
-        <div className="flex min-h-screen bg-slate-50">
+        <div style={{ display: "flex", height: "100vh", overflow: "hidden", background: "#F4F6FB" }}>
           <AppSidebar />
-          <div className="flex-1 ml-64 flex flex-col min-h-screen">
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", minWidth: 0, marginLeft: "232px" }}>
             <Header />
-            <main className="flex-1 pt-16 overflow-auto">
-              <div className="p-6">{children}</div>
+            <main style={{ flex: 1, overflow: "auto", padding: "24px 28px" }}>
+              <div className="mf-page">{children}</div>
             </main>
           </div>
         </div>
