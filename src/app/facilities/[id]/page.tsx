@@ -1,252 +1,219 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Phone,
-  Mail,
-  MapPin,
-  Users,
-  CheckCircle,
-  XCircle,
-  Building2,
-} from "lucide-react";
 import { mockFacilities } from "@/lib/mock-data";
-import {
-  FACILITY_TYPE_LABELS,
-  HIRING_INTENT_LABELS,
-  type HiringIntent,
-} from "@/types/facility";
-import { cn, formatDate, formatSalary } from "@/lib/utils";
+import { FACILITY_TYPE_LABELS, HIRING_INTENT_LABELS, type HiringIntent } from "@/types/facility";
+import { formatDate, formatSalary } from "@/lib/utils";
 
-const INTENT_BADGE: Record<HiringIntent, string> = {
-  high: "bg-green-100 text-green-700",
-  medium: "bg-blue-100 text-blue-700",
-  low: "bg-amber-100 text-amber-700",
-  paused: "bg-slate-100 text-slate-600",
+const INTENT_CONF: Record<HiringIntent, { bg: string; color: string; border: string }> = {
+  high:   { bg: "#F0FDF4", color: "#15803D", border: "#BBF7D0" },
+  medium: { bg: "#EFF6FF", color: "#1D4ED8", border: "#BFDBFE" },
+  low:    { bg: "#F9FAFB", color: "#6B7280", border: "#E5E7EB" },
+  paused: { bg: "#F3F4F6", color: "#6B7280", border: "#D1D5DB" },
 };
 
+const CARD_STYLE = { background: "white", borderRadius: "14px", border: "1px solid #EDF0F9", padding: "20px", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" };
+const SECTION_TITLE = { fontSize: "13px", fontWeight: 700, color: "#1A1F36", marginBottom: "14px" };
+const LABEL_STYLE = { fontSize: "11px", color: "#B0BCDA" };
+
+const ARROW_L   = "M10 19l-7-7m0 0l7-7m-7 7h18";
+const MAP_PATH  = "M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z";
+const PHONE_PATH= "M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z";
+const MAIL_PATH = "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z";
+const BLDG_PATH = "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4";
+const CHECK_PATH= "M5 13l4 4L19 7";
+const CROSS_PATH= "M6 18L18 6M6 6l12 12";
+
+function InfoRow({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", paddingBottom: "8px", borderBottom: "1px solid #F4F6FB", marginBottom: "8px" }}>
+      <span style={LABEL_STYLE}>{label}</span>
+      <span style={{ fontSize: "13px", fontWeight: 500, color: accent ? "#4F5BD5" : "#1A1F36", textAlign: "right", maxWidth: "60%" }}>{value}</span>
+    </div>
+  );
+}
+
 export default function FacilityDetailPage({ params }: { params: { id: string } }) {
-  const facility = mockFacilities.find((f) => f.id === params.id);
+  const facility = mockFacilities.find(f => f.id === params.id);
   if (!facility) notFound();
 
+  const ic = INTENT_CONF[facility.hiringIntent];
+
   return (
-    <div className="max-w-5xl space-y-5">
-      <div className="flex items-center gap-4">
-        <Link href="/facilities" className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
-          <ArrowLeft className="w-4 h-4" />
+    <div style={{ maxWidth: "1060px" }}>
+      {/* Back link */}
+      <div style={{ marginBottom: "14px" }}>
+        <Link href="/facilities" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13px", color: "#7C8DB5", textDecoration: "none" }}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={ARROW_L} /></svg>
           施設一覧
         </Link>
       </div>
 
-      {/* Header */}
-      <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
-        <div className="flex items-start justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
-              <Building2 className="w-7 h-7 text-blue-600" />
+      {/* Header card */}
+      <div style={{ ...CARD_STYLE, marginBottom: "14px", padding: "22px 26px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "14px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+            <div style={{ width: "56px", height: "56px", borderRadius: "14px", background: "linear-gradient(135deg, #0EA5E9, #0369A1)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={BLDG_PATH} /></svg>
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">{facility.facilityName}</h1>
-              <p className="text-sm text-slate-500">{facility.corporationName}</p>
-              <p className="text-sm text-slate-500">{FACILITY_TYPE_LABELS[facility.facilityType]}</p>
+              <h1 style={{ fontSize: "20px", fontWeight: 800, color: "#1A1F36", letterSpacing: "-0.03em", lineHeight: 1.2, marginBottom: "4px" }}>{facility.facilityName}</h1>
+              <div style={{ fontSize: "12.5px", color: "#8B97B8" }}>{facility.corporationName}</div>
+              <div style={{ fontSize: "12.5px", color: "#8B97B8", marginTop: "2px" }}>{FACILITY_TYPE_LABELS[facility.facilityType]}</div>
             </div>
           </div>
-          <span className={cn("text-sm font-medium px-3 py-1.5 rounded-full", INTENT_BADGE[facility.hiringIntent])}>
+          <span style={{ display: "inline-flex", alignItems: "center", padding: "5px 14px", borderRadius: "20px", fontSize: "12.5px", fontWeight: 600, background: ic.bg, color: ic.color, border: `1px solid ${ic.border}` }}>
             採用意欲: {HIRING_INTENT_LABELS[facility.hiringIntent]}
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="space-y-5">
+      <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: "14px" }}>
+        {/* Left */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           {/* Contact */}
-          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">連絡先</h2>
-            <div className="space-y-2.5">
-              <div className="flex items-start gap-2 text-sm text-slate-600">
-                <MapPin className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
-                <span>{facility.address}</span>
+          <div style={CARD_STYLE}>
+            <div style={SECTION_TITLE}>連絡先</div>
+            {[
+              { icon: MAP_PATH,   text: facility.address },
+              { icon: PHONE_PATH, text: facility.phone },
+              ...(facility.email ? [{ icon: MAIL_PATH, text: facility.email }] : []),
+            ].map((item, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "9px", marginBottom: "10px" }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B0BCDA" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: "2px" }}><path d={item.icon} /></svg>
+                <span style={{ fontSize: "13px", color: "#4A5568", lineHeight: 1.5 }}>{item.text}</span>
               </div>
-              <div className="flex items-center gap-2 text-sm text-slate-600">
-                <Phone className="w-4 h-4 text-slate-400" />
-                {facility.phone}
-              </div>
-              {facility.email && (
-                <div className="flex items-center gap-2 text-sm text-slate-600">
-                  <Mail className="w-4 h-4 text-slate-400" />
-                  {facility.email}
-                </div>
-              )}
-              <div className="pt-2 border-t border-slate-100">
-                <p className="text-xs text-slate-500">担当者</p>
-                <p className="text-sm font-medium text-slate-800">{facility.contactPerson}</p>
-                {facility.contactRole && <p className="text-xs text-slate-500">{facility.contactRole}</p>}
-              </div>
+            ))}
+            <div style={{ paddingTop: "10px", borderTop: "1px solid #F4F6FB" }}>
+              <div style={{ ...LABEL_STYLE, marginBottom: "4px" }}>担当者</div>
+              <div style={{ fontSize: "13.5px", fontWeight: 600, color: "#1A1F36" }}>{facility.contactPerson}</div>
+              {facility.contactRole && <div style={{ fontSize: "12px", color: "#8B97B8", marginTop: "2px" }}>{facility.contactRole}</div>}
             </div>
           </div>
 
-          {/* Hiring Info */}
-          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">採用情報</h2>
-            <div className="space-y-2">
-              <div>
-                <p className="text-xs text-slate-500 mb-1">募集職種</p>
-                <div className="flex flex-wrap gap-1">
-                  {facility.openPositions.map((p, i) => (
-                    <span key={i} className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded">{p}</span>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 mb-1">雇用形態</p>
-                <div className="flex flex-wrap gap-1">
-                  {facility.employmentTypes.map((e, i) => (
-                    <span key={i} className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded">{e}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-xs text-slate-500">必要日本語</span>
-                <span className="text-sm font-bold text-blue-700">{facility.requiredJapaneseLevel}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-xs text-slate-500">外国人スタッフ数</span>
-                <span className="text-xs font-medium text-slate-700">{facility.foreignStaffCount}名</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-xs text-slate-500">外国人採用実績</span>
-                <span className={`text-xs font-medium ${facility.hasForeignHiringExperience ? "text-green-600" : "text-slate-500"}`}>
-                  {facility.hasForeignHiringExperience ? "あり" : "なし"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-xs text-slate-500">現在の紹介数</span>
-                <span className="text-xs font-medium text-slate-700">{facility.currentIntroductionsCount}件</span>
+          {/* Hiring */}
+          <div style={CARD_STYLE}>
+            <div style={SECTION_TITLE}>採用情報</div>
+            <div style={{ marginBottom: "10px" }}>
+              <div style={{ ...LABEL_STYLE, marginBottom: "5px" }}>募集職種</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
+                {facility.openPositions.map((p, i) => (
+                  <span key={i} style={{ fontSize: "12px", background: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE", padding: "2px 10px", borderRadius: "20px" }}>{p}</span>
+                ))}
               </div>
             </div>
+            <div style={{ marginBottom: "10px" }}>
+              <div style={{ ...LABEL_STYLE, marginBottom: "5px" }}>雇用形態</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
+                {facility.employmentTypes.map((e, i) => (
+                  <span key={i} style={{ fontSize: "12px", background: "#F4F6FB", color: "#6B7A99", padding: "2px 10px", borderRadius: "20px" }}>{e}</span>
+                ))}
+              </div>
+            </div>
+            <InfoRow label="必要日本語" value={facility.requiredJapaneseLevel} accent />
+            <InfoRow label="外国人スタッフ数" value={`${facility.foreignStaffCount}名`} />
+            <InfoRow label="外国人採用実績" value={facility.hasForeignHiringExperience ? "あり" : "なし"} />
+            <InfoRow label="現在の紹介数" value={`${facility.currentIntroductionsCount}件`} />
           </div>
         </div>
 
-        <div className="lg:col-span-2 space-y-5">
+        {/* Right */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           {/* Salary */}
-          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">給与・待遇</h2>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-xs text-slate-500 mb-1">基本給</p>
-                <p className="text-sm font-medium text-slate-800">
-                  {facility.baseSalaryMin && facility.baseSalaryMax
-                    ? `${facility.baseSalaryMin.toLocaleString()}円 〜 ${facility.baseSalaryMax.toLocaleString()}円`
-                    : "要相談"}
-                </p>
-              </div>
-              {facility.estimatedAnnualIncomeMin && (
-                <div>
-                  <p className="text-xs text-slate-500 mb-1">想定年収</p>
-                  <p className="text-sm font-medium text-slate-800">
-                    {formatSalary(facility.estimatedAnnualIncomeMin)} 〜 {facility.estimatedAnnualIncomeMax ? formatSalary(facility.estimatedAnnualIncomeMax) : ""}
-                  </p>
-                </div>
-              )}
-              {facility.nightShiftAvailable && (
-                <div>
-                  <p className="text-xs text-slate-500 mb-1">夜勤手当</p>
-                  <p className="text-sm font-medium text-slate-800">
-                    {facility.nightShiftAllowance ? `${facility.nightShiftAllowance.toLocaleString()}円/回` : "あり"}
-                  </p>
-                </div>
-              )}
-              {facility.bonusInfo && (
-                <div>
-                  <p className="text-xs text-slate-500 mb-1">賞与</p>
-                  <p className="text-sm font-medium text-slate-800">{facility.bonusInfo}</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Support System */}
-          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">サポート体制</h2>
-            <div className="grid grid-cols-2 gap-3">
+          <div style={CARD_STYLE}>
+            <div style={SECTION_TITLE}>給与・待遇</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
               {[
-                { label: "寮・社宅", value: facility.hasDormitory },
-                { label: "通勤支援", value: facility.commutingSupport },
-                { label: "食事支援", value: facility.mealSupport },
-                { label: "夜勤あり", value: facility.nightShiftAvailable },
-                { label: "通訳サポート", value: facility.interpreterSupport },
-                { label: "生活支援", value: facility.lifeSupport },
-              ].map((item) => (
-                <div key={item.label} className="flex items-center gap-2">
-                  {item.value ? (
-                    <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                  ) : (
-                    <XCircle className="w-4 h-4 text-slate-300 flex-shrink-0" />
-                  )}
-                  <span className={`text-sm ${item.value ? "text-slate-700" : "text-slate-400"}`}>{item.label}</span>
+                { label: "基本給", value: facility.baseSalaryMin && facility.baseSalaryMax ? `${facility.baseSalaryMin.toLocaleString()}円 〜 ${facility.baseSalaryMax.toLocaleString()}円` : "要相談" },
+                ...(facility.estimatedAnnualIncomeMin ? [{ label: "想定年収", value: `${formatSalary(facility.estimatedAnnualIncomeMin)} 〜 ${facility.estimatedAnnualIncomeMax ? formatSalary(facility.estimatedAnnualIncomeMax) : ""}` }] : []),
+                ...(facility.nightShiftAvailable && facility.nightShiftAllowance ? [{ label: "夜勤手当", value: `${facility.nightShiftAllowance.toLocaleString()}円/回` }] : []),
+                ...(facility.bonusInfo ? [{ label: "賞与", value: facility.bonusInfo }] : []),
+              ].map(item => (
+                <div key={item.label}>
+                  <div style={{ ...LABEL_STYLE, marginBottom: "4px" }}>{item.label}</div>
+                  <div style={{ fontSize: "13.5px", fontWeight: 500, color: "#1A1F36" }}>{item.value}</div>
                 </div>
               ))}
             </div>
-            <div className="mt-3 pt-3 border-t border-slate-100">
-              <p className="text-xs text-slate-500 mb-1">教育・研修制度</p>
-              <p className="text-sm text-slate-700">{facility.educationSystem}</p>
+          </div>
+
+          {/* Support */}
+          <div style={CARD_STYLE}>
+            <div style={SECTION_TITLE}>サポート体制</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "14px" }}>
+              {[
+                { label: "寮・社宅",     value: facility.hasDormitory },
+                { label: "通勤支援",     value: facility.commutingSupport },
+                { label: "食事支援",     value: facility.mealSupport },
+                { label: "夜勤あり",     value: facility.nightShiftAvailable },
+                { label: "通訳サポート", value: facility.interpreterSupport },
+                { label: "生活支援",     value: facility.lifeSupport },
+              ].map(item => (
+                <div key={item.label} style={{ display: "flex", alignItems: "center", gap: "7px" }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={item.value ? "#22C55E" : "#D1D8E8"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={item.value ? CHECK_PATH : CROSS_PATH} />
+                  </svg>
+                  <span style={{ fontSize: "13px", color: item.value ? "#1A1F36" : "#B0BCDA" }}>{item.label}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ paddingTop: "12px", borderTop: "1px solid #F4F6FB" }}>
+              <div style={{ ...LABEL_STYLE, marginBottom: "5px" }}>教育・研修制度</div>
+              <p style={{ fontSize: "13.5px", color: "#4A5568", lineHeight: 1.6 }}>{facility.educationSystem}</p>
             </div>
           </div>
 
-          {/* Acceptable Nationalities & Statuses */}
-          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">受け入れ条件</h2>
-            <div className="space-y-3">
-              <div>
-                <p className="text-xs text-slate-500 mb-2">受け入れ可能国籍</p>
-                <div className="flex flex-wrap gap-2">
-                  {facility.acceptedNationalities.map((n, i) => (
-                    <span key={i} className="text-xs bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded-full">{n}</span>
-                  ))}
-                </div>
+          {/* Acceptance */}
+          <div style={CARD_STYLE}>
+            <div style={SECTION_TITLE}>受け入れ条件</div>
+            <div style={{ marginBottom: "12px" }}>
+              <div style={{ ...LABEL_STYLE, marginBottom: "6px" }}>受け入れ可能国籍</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                {facility.acceptedNationalities.map((n, i) => (
+                  <span key={i} style={{ fontSize: "12.5px", background: "#F0FDF4", color: "#15803D", border: "1px solid #BBF7D0", padding: "3px 12px", borderRadius: "20px" }}>{n}</span>
+                ))}
               </div>
-              <div>
-                <p className="text-xs text-slate-500 mb-2">受け入れ可能在留資格</p>
-                <div className="flex flex-wrap gap-2">
-                  {facility.acceptableResidenceStatuses.map((s, i) => (
-                    <span key={i} className="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full">{s}</span>
-                  ))}
-                </div>
-              </div>
-              {facility.requiredQualifications.length > 0 && (
-                <div>
-                  <p className="text-xs text-slate-500 mb-2">必要資格</p>
-                  <div className="flex flex-wrap gap-2">
-                    {facility.requiredQualifications.map((q, i) => (
-                      <span key={i} className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">{q}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
+            <div style={{ marginBottom: "12px" }}>
+              <div style={{ ...LABEL_STYLE, marginBottom: "6px" }}>受け入れ可能在留資格</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                {facility.acceptableResidenceStatuses.map((s, i) => (
+                  <span key={i} style={{ fontSize: "12.5px", background: "#EEF2FF", color: "#4338CA", border: "1px solid #C7D2FE", padding: "3px 12px", borderRadius: "20px" }}>{s}</span>
+                ))}
+              </div>
+            </div>
+            {facility.requiredQualifications.length > 0 && (
+              <div>
+                <div style={{ ...LABEL_STYLE, marginBottom: "6px" }}>必要資格</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                  {facility.requiredQualifications.map((q, i) => (
+                    <span key={i} style={{ fontSize: "12.5px", background: "#F4F6FB", color: "#6B7A99", padding: "3px 12px", borderRadius: "20px" }}>{q}</span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Contact History */}
-          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
-            <h2 className="text-sm font-semibold text-slate-900 mb-3">連絡履歴</h2>
-            <div className="grid grid-cols-2 gap-3">
+          {/* Contact history */}
+          <div style={CARD_STYLE}>
+            <div style={SECTION_TITLE}>連絡履歴</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: facility.notes ? "14px" : 0 }}>
               {facility.lastContactDate && (
                 <div>
-                  <p className="text-xs text-slate-500">前回連絡日</p>
-                  <p className="text-sm font-medium text-slate-700">{formatDate(facility.lastContactDate)}</p>
+                  <div style={{ ...LABEL_STYLE, marginBottom: "4px" }}>前回連絡日</div>
+                  <div style={{ fontSize: "13.5px", fontWeight: 500, color: "#1A1F36" }}>{formatDate(facility.lastContactDate)}</div>
                 </div>
               )}
               {facility.nextContactDate && (
                 <div>
-                  <p className="text-xs text-slate-500">次回連絡予定</p>
-                  <p className="text-sm font-medium text-blue-700">{formatDate(facility.nextContactDate)}</p>
+                  <div style={{ ...LABEL_STYLE, marginBottom: "4px" }}>次回連絡予定</div>
+                  <div style={{ fontSize: "13.5px", fontWeight: 500, color: "#4F5BD5" }}>{formatDate(facility.nextContactDate)}</div>
                 </div>
               )}
             </div>
             {facility.notes && (
-              <div className="mt-3 pt-3 border-t border-slate-100">
-                <p className="text-xs text-slate-500 mb-1">備考</p>
-                <p className="text-sm text-slate-600 leading-relaxed">{facility.notes}</p>
+              <div style={{ paddingTop: "12px", borderTop: "1px solid #F4F6FB" }}>
+                <div style={{ ...LABEL_STYLE, marginBottom: "5px" }}>備考</div>
+                <p style={{ fontSize: "13.5px", color: "#4A5568", lineHeight: 1.6 }}>{facility.notes}</p>
               </div>
             )}
           </div>

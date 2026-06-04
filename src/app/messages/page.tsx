@@ -1,340 +1,200 @@
 "use client";
 
 import { useState } from "react";
-import { MessageSquare, Send, Copy, Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type RecipientType = "candidate" | "facility";
-type MessagePurpose = string;
 
 interface Template {
   id: string;
   recipientType: RecipientType;
-  purpose: string;
   label: string;
+  hasVietnamese: boolean;
   templateJa: string;
   templateVi?: string;
 }
 
 const TEMPLATES: Template[] = [
   {
-    id: "t001",
-    recipientType: "candidate",
-    purpose: "interview_invite",
-    label: "面談のご案内",
-    templateJa: `【面談のご案内】
-
-{candidate_name}様
-
-いつもお世話になっております。Mediflowの{staff_name}と申します。
-
-この度、ご登録いただいた情報を拝見し、ぜひ一度ご面談させていただきたくご連絡いたしました。
-
-日時：{date}
-場所：オンライン（Zoom）
-所要時間：約60分
-
-ご都合がよろしければ、ご連絡ください。ご質問がございましたら、お気軽にお申し付けください。
-
-何卒よろしくお願いいたします。`,
-    templateVi: `【Thông báo buổi phỏng vấn】
-
-Kính gửi {candidate_name},
-
-Cảm ơn bạn đã đăng ký với chúng tôi. Tôi là {staff_name} từ Mediflow.
-
-Chúng tôi muốn mời bạn tham gia buổi phỏng vấn sau khi xem xét thông tin của bạn.
-
-Ngày giờ: {date}
-Địa điểm: Trực tuyến (Zoom)
-Thời gian: Khoảng 60 phút
-
-Nếu bạn có thể tham dự, vui lòng liên hệ với chúng tôi.`,
+    id: "t001", recipientType: "candidate", label: "面談のご案内", hasVietnamese: true,
+    templateJa: `【面談のご案内】\n\n{candidate_name}様\n\nいつもお世話になっております。Mediflowの{staff_name}と申します。\n\nこの度、ご登録いただいた情報を拝見し、ぜひ一度ご面談させていただきたくご連絡いたしました。\n\n日時：{date}\n場所：オンライン（Zoom）\n所要時間：約60分\n\nご都合がよろしければ、ご連絡ください。\n\n何卒よろしくお願いいたします。`,
+    templateVi: `【Thông báo buổi phỏng vấn】\n\nKính gửi {candidate_name},\n\nTôi là {staff_name} từ Mediflow.\n\nChúng tôi muốn mời bạn tham gia buổi phỏng vấn.\n\nNgày giờ: {date}\nĐịa điểm: Trực tuyến (Zoom)\nThời gian: Khoảng 60 phút\n\nNếu bạn có thể tham dự, vui lòng liên hệ với chúng tôi.`,
   },
   {
-    id: "t002",
-    recipientType: "candidate",
-    purpose: "job_introduction",
-    label: "お仕事のご紹介",
-    templateJa: `【お仕事のご紹介】
-
-{candidate_name}様
-
-Mediflowの{staff_name}です。
-
-この度、{candidate_name}様のご希望に合うお仕事をご紹介させていただきたくご連絡いたしました。
-
-【施設概要】
-・施設名：{facility_name}
-・種別：{facility_type}
-・所在地：{location}
-・給与：{salary}
-・夜勤：{night_shift}
-
-ご興味があれば、詳細をご説明いたします。ぜひご検討ください。`,
-    templateVi: `【Giới thiệu việc làm】
-
-Kính gửi {candidate_name},
-
-Tôi là {staff_name} từ Mediflow.
-
-Chúng tôi muốn giới thiệu một cơ hội việc làm phù hợp với nguyện vọng của bạn.
-
-【Thông tin cơ sở】
-・Tên cơ sở: {facility_name}
-・Loại: {facility_type}
-・Địa điểm: {location}
-・Lương: {salary}
-・Ca đêm: {night_shift}
-
-Nếu bạn quan tâm, vui lòng liên hệ để biết thêm chi tiết.`,
+    id: "t002", recipientType: "candidate", label: "お仕事のご紹介", hasVietnamese: true,
+    templateJa: `【お仕事のご紹介】\n\n{candidate_name}様\n\nMediflowの{staff_name}です。\n\nこの度、{candidate_name}様のご希望に合うお仕事をご紹介させていただきたくご連絡いたしました。\n\n【施設概要】\n・施設名：{facility_name}\n・種別：{facility_type}\n・所在地：{location}\n・給与：{salary}\n・夜勤：{night_shift}\n\nご興味があれば、詳細をご説明いたします。`,
+    templateVi: `【Giới thiệu việc làm】\n\nKính gửi {candidate_name},\n\nTôi là {staff_name} từ Mediflow.\n\nChúng tôi muốn giới thiệu một cơ hội việc làm phù hợp với nguyện vọng của bạn.\n\n【Thông tin cơ sở】\n・Tên cơ sở: {facility_name}\n・Loại: {facility_type}\n・Địa điểm: {location}\n・Lương: {salary}\n\nNếu bạn quan tâm, vui lòng liên hệ.`,
   },
   {
-    id: "t003",
-    recipientType: "candidate",
-    purpose: "concern_check",
-    label: "定着確認（生活・就業状況）",
-    templateJa: `【近況確認】
-
-{candidate_name}様
-
-いつもお疲れ様です。Mediflowの{staff_name}です。
-
-{facility_name}に入職されてから{period}が経過しました。
-
-お仕事や生活はいかがでしょうか。何かご不安なことやお困りのことがあれば、ぜひお気軽にご連絡ください。
-
-引き続きサポートいたしますので、何でもお気軽にご相談ください。
-
-どうぞよろしくお願いいたします。`,
-    templateVi: `【Kiểm tra tình hình】
-
-Kính gửi {candidate_name},
-
-Tôi là {staff_name} từ Mediflow. Cảm ơn bạn vì sự nỗ lực hàng ngày.
-
-Đã {period} kể từ khi bạn bắt đầu làm việc tại {facility_name}.
-
-Công việc và cuộc sống của bạn như thế nào? Nếu có bất kỳ lo lắng hay khó khăn nào, xin hãy liên hệ với chúng tôi bất cứ lúc nào.`,
+    id: "t003", recipientType: "candidate", label: "定着確認（生活・就業状況）", hasVietnamese: true,
+    templateJa: `【近況確認】\n\n{candidate_name}様\n\nいつもお疲れ様です。Mediflowの{staff_name}です。\n\n{facility_name}に入職されてから{period}が経過しました。\n\nお仕事や生活はいかがでしょうか。何かご不安なことがあれば、ぜひお気軽にご連絡ください。\n\nどうぞよろしくお願いいたします。`,
+    templateVi: `【Kiểm tra tình hình】\n\nKính gửi {candidate_name},\n\nTôi là {staff_name} từ Mediflow.\n\nĐã {period} kể từ khi bạn bắt đầu làm việc tại {facility_name}.\n\nNếu có bất kỳ lo lắng nào, xin hãy liên hệ với chúng tôi.`,
   },
   {
-    id: "t004",
-    recipientType: "facility",
-    purpose: "candidate_recommendation",
-    label: "候補者推薦（施設向け）",
-    templateJa: `【候補者のご推薦】
-
-{contact_person}様
-
-お世話になっております。Mediflowの{staff_name}と申します。
-
-この度、{facility_name}様に、介護職員候補者をご推薦させていただきたくご連絡いたしました。
-
-【候補者プロフィール】
-・氏名：{candidate_name}
-・国籍：{nationality}
-・日本語レベル：{japanese_level}
-・在留資格：{residence_status}
-・介護経験：{experience_years}年
-・資格：{qualifications}
-
-詳細な推薦書を添付しております。ご関心をお持ちいただけましたら、面接の機会をいただけますと幸いです。
-
-どうぞよろしくお願いいたします。`,
+    id: "t004", recipientType: "facility", label: "候補者推薦（施設向け）", hasVietnamese: false,
+    templateJa: `【候補者のご推薦】\n\n{contact_person}様\n\nお世話になっております。Mediflowの{staff_name}と申します。\n\nこの度、{facility_name}様に、介護職員候補者をご推薦させていただきたくご連絡いたしました。\n\n【候補者プロフィール】\n・氏名：{candidate_name}\n・国籍：{nationality}\n・日本語レベル：{japanese_level}\n・介護経験：{experience_years}年\n\n詳細な推薦書を添付しております。ご関心をお持ちいただけましたら、面接の機会をいただけますと幸いです。\n\nどうぞよろしくお願いいたします。`,
   },
   {
-    id: "t005",
-    recipientType: "facility",
-    purpose: "interview_request",
-    label: "面接のお願い（施設向け）",
-    templateJa: `【面接のご依頼】
-
-{contact_person}様
-
-お世話になっております。Mediflowの{staff_name}です。
-
-先日ご推薦いたしました{candidate_name}様について、貴施設での面接の機会をいただけますでしょうか。
-
-候補者は以下の日程でご対応可能です。
-・{date_option_1}
-・{date_option_2}
-・{date_option_3}
-
-ご都合のよろしい日程がございましたら、ご連絡いただけますと幸いです。
-
-どうぞよろしくお願いいたします。`,
+    id: "t005", recipientType: "facility", label: "面接のお願い（施設向け）", hasVietnamese: false,
+    templateJa: `【面接のご依頼】\n\n{contact_person}様\n\nお世話になっております。Mediflowの{staff_name}です。\n\n先日ご推薦いたしました{candidate_name}様について、貴施設での面接の機会をいただけますでしょうか。\n\n候補者は以下の日程でご対応可能です。\n・{date_option_1}\n・{date_option_2}\n・{date_option_3}\n\nご都合のよろしい日程がございましたら、ご連絡いただけますと幸いです。\n\nどうぞよろしくお願いいたします。`,
   },
   {
-    id: "t006",
-    recipientType: "facility",
-    purpose: "retention_report",
-    label: "定着状況報告（施設向け）",
-    templateJa: `【定着状況のご報告】
-
-{contact_person}様
-
-お世話になっております。Mediflowの{staff_name}です。
-
-{candidate_name}様の定着状況についてご報告いたします。
-
-入職から{period}が経過し、定期フォローアップを実施いたしました。
-
-【現在の状況】
-{current_status}
-
-【サポート内容】
-{support_content}
-
-引き続き{candidate_name}様をサポートしてまいります。何かお気づきの点がございましたら、お気軽にご連絡ください。
-
-どうぞよろしくお願いいたします。`,
+    id: "t006", recipientType: "facility", label: "定着状況報告（施設向け）", hasVietnamese: false,
+    templateJa: `【定着状況のご報告】\n\n{contact_person}様\n\nお世話になっております。Mediflowの{staff_name}です。\n\n{candidate_name}様の定着状況についてご報告いたします。\n入職から{period}が経過し、定期フォローアップを実施いたしました。\n\n【現在の状況】\n{current_status}\n\n【サポート内容】\n{support_content}\n\n引き続きサポートしてまいります。\n\nどうぞよろしくお願いいたします。`,
   },
 ];
 
-const PURPOSE_LABELS: Record<string, string> = {
-  interview_invite: "面談のご案内",
-  job_introduction: "お仕事のご紹介",
-  concern_check: "定着確認",
-  candidate_recommendation: "候補者推薦",
-  interview_request: "面接のお願い",
-  retention_report: "定着状況報告",
-};
+const CHAT_PATH  = "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z";
+const COPY_PATH  = "M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z";
+const CHECK_PATH = "M5 13l4 4L19 7";
+const SEND_PATH  = "M12 19l9 2-9-18-9 18 9-2zm0 0v-8";
 
 export default function MessagesPage() {
   const [recipientType, setRecipientType] = useState<RecipientType>("candidate");
-  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
-  const [language, setLanguage] = useState<"japanese" | "vietnamese">("japanese");
+  const [selected, setSelected] = useState<Template | null>(null);
+  const [language, setLanguage] = useState<"ja" | "vi">("ja");
   const [copied, setCopied] = useState(false);
 
-  const filtered = TEMPLATES.filter((t) => t.recipientType === recipientType);
+  const filtered = TEMPLATES.filter(t => t.recipientType === recipientType);
 
   const handleCopy = () => {
-    const text = language === "vietnamese" && selectedTemplate?.templateVi
-      ? selectedTemplate.templateVi
-      : selectedTemplate?.templateJa || "";
+    const text = language === "vi" && selected?.templateVi ? selected.templateVi : selected?.templateJa || "";
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const displayText = language === "vi" && selected?.templateVi ? selected.templateVi : selected?.templateJa || "";
+
   return (
-    <div className="space-y-5">
-      {/* Recipient Type Toggle */}
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => { setRecipientType("candidate"); setSelectedTemplate(null); }}
-          className={cn(
-            "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-            recipientType === "candidate" ? "bg-blue-600 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-          )}
-        >
-          候補者向け
-        </button>
-        <button
-          onClick={() => { setRecipientType("facility"); setSelectedTemplate(null); }}
-          className={cn(
-            "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-            recipientType === "facility" ? "bg-blue-600 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-          )}
-        >
-          施設向け
-        </button>
+    <div style={{ maxWidth: "1200px" }}>
+      {/* Toggle tabs */}
+      <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
+        {([["candidate", "候補者向け"], ["facility", "施設向け"]] as [RecipientType, string][]).map(([type, label]) => (
+          <button
+            key={type}
+            onClick={() => { setRecipientType(type); setSelected(null); }}
+            style={{
+              padding: "9px 20px", outline: "none", borderRadius: "9px", cursor: "pointer", fontFamily: "inherit",
+              fontSize: "13.5px", fontWeight: 600,
+              background: recipientType === type ? "linear-gradient(135deg, #4F5BD5, #3A0CA3)" : "white",
+              color: recipientType === type ? "white" : "#7C8DB5",
+              boxShadow: recipientType === type ? "0 4px 14px rgba(79,91,213,0.35)" : "0 1px 3px rgba(0,0,0,0.05)",
+              border: recipientType === type ? "1px solid transparent" : "1px solid #EDF0F9",
+              transition: "all 0.18s ease",
+            }}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-        {/* Template List */}
-        <div className="lg:col-span-2 space-y-2">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide px-1">テンプレート一覧</p>
-          {filtered.map((template) => (
-            <button
-              key={template.id}
-              onClick={() => setSelectedTemplate(template)}
-              className={cn(
-                "w-full text-left p-4 rounded-lg border transition-colors",
-                selectedTemplate?.id === template.id
-                  ? "border-blue-500 bg-blue-50"
-                  : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
-              )}
-            >
-              <div className="flex items-start gap-3">
-                <MessageSquare className={cn("w-4 h-4 mt-0.5 flex-shrink-0", selectedTemplate?.id === template.id ? "text-blue-600" : "text-slate-400")} />
-                <div>
-                  <p className={cn("text-sm font-medium", selectedTemplate?.id === template.id ? "text-blue-900" : "text-slate-800")}>
-                    {template.label}
-                  </p>
-                  {template.templateVi && (
-                    <p className="text-xs text-slate-400 mt-0.5">ベトナム語対応あり</p>
-                  )}
+      <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: "14px", alignItems: "start" }}>
+        {/* Template list */}
+        <div style={{ background: "white", borderRadius: "14px", border: "1px solid #EDF0F9", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+          <div style={{ padding: "12px 16px", borderBottom: "1px solid #EDF0F9" }}>
+            <span style={{ fontSize: "11.5px", fontWeight: 600, color: "#8B97B8", letterSpacing: "0.03em", textTransform: "uppercase" }}>テンプレート一覧</span>
+          </div>
+          {filtered.map((t, idx) => {
+            const active = selected?.id === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => { setSelected(t); setLanguage("ja"); }}
+                style={{
+                  display: "flex", alignItems: "flex-start", gap: "10px",
+                  width: "100%", textAlign: "left", padding: "13px 16px",
+                  background: active ? "rgba(79,91,213,0.06)" : "white",
+                  borderLeft: `3px solid ${active ? "#4F5BD5" : "transparent"}`,
+                  borderBottom: idx < filtered.length - 1 ? "1px solid #F4F6FB" : "none",
+                  border: "none", cursor: "pointer", fontFamily: "inherit",
+                  transition: "all 0.15s ease",
+                }}
+              >
+                <div style={{ marginTop: "1px", flexShrink: 0 }}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={active ? "#4F5BD5" : "#B0BCDA"} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={CHAT_PATH} />
+                  </svg>
                 </div>
-              </div>
-            </button>
-          ))}
+                <div>
+                  <div style={{ fontSize: "13.5px", fontWeight: 600, color: active ? "#3730A3" : "#1A1F36", lineHeight: 1.3 }}>{t.label}</div>
+                  {t.hasVietnamese && <div style={{ fontSize: "11px", color: "#B0BCDA", marginTop: "2px" }}>ベトナム語対応あり</div>}
+                </div>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Preview */}
-        <div className="lg:col-span-3">
-          {selectedTemplate ? (
-            <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-900">{selectedTemplate.label}</h2>
-                <div className="flex items-center gap-2">
-                  {selectedTemplate.templateVi && (
-                    <div className="flex items-center gap-1 border border-slate-200 rounded-lg overflow-hidden">
+        {/* Preview pane */}
+        {selected ? (
+          <div style={{ background: "white", borderRadius: "14px", border: "1px solid #EDF0F9", padding: "20px", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+              <h2 style={{ fontSize: "15px", fontWeight: 700, color: "#1A1F36" }}>{selected.label}</h2>
+              <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                {selected.hasVietnamese && (
+                  <div style={{ display: "flex", border: "1px solid #EDF0F9", borderRadius: "8px", overflow: "hidden" }}>
+                    {([["ja", "日本語"], ["vi", "ベトナム語"]] as ["ja" | "vi", string][]).map(([lang, label]) => (
                       <button
-                        onClick={() => setLanguage("japanese")}
-                        className={cn("text-xs px-3 py-1.5 transition-colors", language === "japanese" ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-50")}
+                        key={lang}
+                        onClick={() => setLanguage(lang)}
+                        style={{
+                          padding: "5px 12px", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: "12px", fontWeight: 500,
+                          background: language === lang ? "#4F5BD5" : "white",
+                          color: language === lang ? "white" : "#7C8DB5",
+                          transition: "all 0.15s",
+                        }}
                       >
-                        日本語
+                        {label}
                       </button>
-                      <button
-                        onClick={() => setLanguage("vietnamese")}
-                        className={cn("text-xs px-3 py-1.5 transition-colors", language === "vietnamese" ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-50")}
-                      >
-                        ベトナム語
-                      </button>
-                    </div>
-                  )}
-                  <button
-                    onClick={handleCopy}
-                    className="flex items-center gap-1.5 text-xs text-slate-600 border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition-colors"
-                  >
-                    {copied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copied ? "コピー完了" : "コピー"}
-                  </button>
-                </div>
-              </div>
-
-              <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
-                <pre className="text-sm text-slate-700 whitespace-pre-wrap font-sans leading-relaxed">
-                  {language === "vietnamese" && selectedTemplate.templateVi
-                    ? selectedTemplate.templateVi
-                    : selectedTemplate.templateJa}
-                </pre>
-              </div>
-
-              {/* Variables hint */}
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                <p className="text-xs font-semibold text-amber-800 mb-2">変数の置き換え</p>
-                <p className="text-xs text-amber-700">
-                  {"{candidate_name}"} → 候補者名 ・ {"{facility_name}"} → 施設名 ・ {"{staff_name}"} → 担当者名 ・ {"{date}"} → 日付
-                </p>
-              </div>
-
-              <div className="flex gap-2">
-                <button className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
-                  <Send className="w-4 h-4" />
-                  このテンプレートを使用
+                    ))}
+                  </div>
+                )}
+                <button
+                  onClick={handleCopy}
+                  style={{ display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", background: "white", border: "1px solid #EDF0F9", borderRadius: "8px", cursor: "pointer", fontFamily: "inherit", fontSize: "12.5px", color: copied ? "#059669" : "#6B7A99", transition: "all 0.15s" }}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={copied ? CHECK_PATH : COPY_PATH} />
+                  </svg>
+                  {copied ? "コピー完了" : "コピー"}
                 </button>
               </div>
             </div>
-          ) : (
-            <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-10 flex flex-col items-center justify-center text-center">
-              <MessageSquare className="w-12 h-12 text-slate-200 mb-3" />
-              <p className="text-sm text-slate-500">テンプレートを選択してください</p>
-              <p className="text-xs text-slate-400 mt-1">左側の一覧からテンプレートを選ぶと、プレビューが表示されます</p>
+
+            {/* Template body */}
+            <div style={{ background: "#F8FAFF", borderRadius: "10px", padding: "16px", border: "1px solid #EDF0F9", marginBottom: "14px" }}>
+              <pre style={{ fontSize: "13.5px", color: "#4A5568", whiteSpace: "pre-wrap", fontFamily: "inherit", lineHeight: 1.7, margin: 0 }}>
+                {displayText}
+              </pre>
             </div>
-          )}
-        </div>
+
+            {/* Variables hint */}
+            <div style={{ background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: "10px", padding: "12px 14px", marginBottom: "14px" }}>
+              <div style={{ fontSize: "11.5px", fontWeight: 600, color: "#92400E", marginBottom: "5px" }}>変数の置き換え</div>
+              <div style={{ fontSize: "12px", color: "#B45309", lineHeight: 1.6 }}>
+                {"{candidate_name}"} → 候補者名 ・ {"{facility_name}"} → 施設名 ・ {"{staff_name}"} → 担当者名 ・ {"{date}"} → 日付
+              </div>
+            </div>
+
+            <button style={{
+              width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
+              padding: "11px", background: "linear-gradient(135deg, #4F5BD5, #3A0CA3)", border: "none", borderRadius: "9px",
+              color: "white", fontSize: "13.5px", fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+              boxShadow: "0 4px 14px rgba(79,91,213,0.35)",
+            }}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={SEND_PATH} /></svg>
+              このテンプレートを使用
+            </button>
+          </div>
+        ) : (
+          <div style={{ background: "white", borderRadius: "14px", border: "1px solid #EDF0F9", padding: "60px 20px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#D1D8E8" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: "12px" }}>
+              <path d={CHAT_PATH} />
+            </svg>
+            <div style={{ fontSize: "14px", color: "#8B97B8", fontWeight: 500, marginBottom: "6px" }}>テンプレートを選択してください</div>
+            <div style={{ fontSize: "12.5px", color: "#B0BCDA" }}>左側の一覧からテンプレートを選ぶと、プレビューが表示されます</div>
+          </div>
+        )}
       </div>
     </div>
   );
